@@ -628,8 +628,8 @@ function action(name) {
     return;
   }
   if (name !== 'sound' && !soundChosen && ['continue','increase','decrease'].includes(name)) chooseSound(true);
-  //if (name === 'shareX' && !cinemaFooter.hidden) { byId('x-share-link').click(); return; }
-  //if (name === 'followX' && !cinemaFooter.hidden) { byId('x-follow-link').click(); return; }
+  if (name === 'shareX' && !cinemaFooter.hidden) { byId('x-share-link').click(); return; }
+  if (name === 'followX' && !cinemaFooter.hidden) { byId('x-follow-link').click(); return; }
   if (name === 'share') { share(); return; }
   if (name === 'sound') { chooseSound(!sound); return; }
   if (name === 'retry' && interrupted && scenes[scene]) {
@@ -1066,7 +1066,7 @@ new ResizeObserver(([entry]) => {
   const {width, height} = entry.contentRect;
   if (width && height) rotateScreen.style.setProperty('--rotate-scale', Math.max(width / 1920, height / 1080));
 }).observe(rotateScreen);
-//byId('x-share-link').insertAdjacentHTML('beforebegin', prompt('share', 'Pass it on', 'Y'));
+byId('x-share-link').insertAdjacentHTML('beforebegin', prompt('share', 'Pass it on', 'Y'));
 
 async function boot() {
   videoWorker = connectVideoWorker().catch(() => null);
