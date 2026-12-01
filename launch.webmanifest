@@ -3,6 +3,8 @@
   "short_name": "GTAVI",
   "start_url": "/",
   "display": "standalone",
+  "orientation": "landscape",
+  "display": "fullscreen",
   "background_color": "#0a090c",
   "theme_color": "#15101c",
   "icons": [
