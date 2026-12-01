@@ -57,13 +57,13 @@ try {
 const legalRows = ['Copyright', 'Photosensitivity Health Warning', 'Next'];
 const termsRows = ['Privacy Policy', 'Terms of Use', 'Confirm'];
 const legalCopy = [
-  'The Grand Theft Auto names and logos, characters, artwork and game footage are the property of Rockstar Games, Take-Two Interactive Software, Inc., or their respective licensors. All rights reserved.\n\nGrand Theft GTA is an independent browser port. It is unaffiliated with Rockstar Games and Take-Two Interactive.',
+  'The Grand Theft Auto names and logos, characters, artwork and game footage are the property of Rockstar Games, Take-Two Interactive Software, Inc., or their respective licensors. All rights reserved.\n\nGrand Theft Auto VI by @xsyanic is an independent browser port. It is unaffiliated with Rockstar Games and Take-Two Interactive.',
   'IMPORTANT HEALTH WARNING: READ BEFORE PLAYING\n\nA very small percentage of individuals may experience epileptic seizures when exposed to certain light patterns or flashing lights, including some of the visual effects that appear in certain video games. Symptoms may even be experienced by individuals with no history of epilepsy or photosensitivity.\n\nIf you or anyone in your family have an epileptic or photosensitivity condition, please consult your physician before playing.\n\nIf you experience any of the following symptoms while playing, immediately discontinue use and consult your physician before resuming play: dizziness, altered vision, eye or muscle twitches, loss of awareness, disorientation, any involuntary movement, or convulsions.',
   'Continue to the next screen.'
 ];
 const termsCopy = [
   `<p>Last updated November 28, 2026</p>
-   <p>This policy describes how Grand Theft GTA handles information when you use this site. Your browser stores your preferred input method and any custom key bindings on this device.</p>
+   <p>This policy describes how gta6web handles information when you use this site. Your browser stores your preferred input method and any custom key bindings on this device.</p>
    <p>Each visit receives a new random identifier. The site uses it to count page loads and to recognize repeated requests from the same visit.</p>
    <p>Cloudflare delivers the site and its media. Your browser may cache these files for playback.</p>`,
   `<p>Grand Theft GTA is an independent browser port. The Grand Theft Auto VI artwork, characters, logos and game footage shown here belong to Rockstar Games, Take-Two Interactive Software, Inc., or their respective licensors. All other trademarks and media belong to their respective owners.</p>
