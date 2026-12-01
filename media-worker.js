@@ -3,7 +3,7 @@ const GTGTA_MEDIA_CDN = {"films":{"downloading.mp4":{"path":"media/downloading.m
 
 // Cache independent byte ranges so a seek or early Start can use a partial download.
 const mediaCache = 'gtgta-video-parts-v1';
-const partSize = 4 * 1024 * 1024;
+const partSize = 128 * 1024 * 1024; // was 4 earlier btw
 const partsPerBatch = 24; // Each batch spans up to two 48 MiB server parts.
 const mediaRoot = new URL('media/', self.registration.scope).href;
 const supportedFile = /^(?:downloading|title|studio|opening|wasted)(?:-portrait-\d+)?\.mp4$/;
