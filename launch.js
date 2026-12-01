@@ -66,7 +66,7 @@ const termsCopy = [
    <p>This policy describes how gta6web handles information when you use this site. Your browser stores your preferred input method and any custom key bindings on this device.</p>
    <p>Each visit receives a new random identifier. The site uses it to count page loads and to recognize repeated requests from the same visit.</p>
    <p>Cloudflare delivers the site and its media. Your browser may cache these files for playback.</p>`,
-  `<p>Grand Theft GTA is an independent browser port. The Grand Theft Auto VI artwork, characters, logos and game footage shown here belong to Rockstar Games, Take-Two Interactive Software, Inc., or their respective licensors. All other trademarks and media belong to their respective owners.</p>
+  `<p>gta6web is an independent browser port. The Grand Theft Auto VI artwork, characters, logos and game footage shown here belong to Rockstar Games, Take-Two Interactive Software, Inc., or their respective licensors. All other trademarks and media belong to their respective owners.</p>
    <p>The browser version may contain bugs. By selecting Confirm, you certify that you lawfully own a copy of Grand Theft Auto VI and agree to these Terms of Use.</p>`,
   '<p>Confirm your selections to begin.</p>'
 ];
@@ -77,8 +77,8 @@ function mediaPath(clip) {
   return videoCdn ? videoCdn.sources[clip + '.mp4'] : 'media/' + clip + '.mp4';
 }
 // In each opening video the song starts at 0:37. The picture dissolves from 0:37.8 to 0:39.
-const revealTime = 37;
-const openingPictureEnd = 39;
+const revealTime = 38;
+const openingPictureEnd = 40;
 // [elapsed seconds, completed percent]. Different-sized packs create short
 // verification holds between the longer runs of streaming data.
 const downloadMilestones = [
@@ -562,7 +562,7 @@ function startTitle() {
   showScene('cover');
   titleSettled = false;
   titlePrompt.hidden = false;
-  announce('Grand Theft GTA. Press Play GTGTA to start with sound.');
+  announce('Grand Theft Auto VI. Press Play GTA VI to start with sound.');
   if (titleMovie.readyState) titleMovie.currentTime = 0;
   runTitle();
 }
@@ -576,7 +576,7 @@ titleMovie.addEventListener('stalled', () => {
 });
 reducedMotion.addEventListener('change', () => { if (reducedMotion.matches) finishTitle(true); });
 
-const launchLink = document.querySelector('link[rel="canonical"]')?.href || 'https://grandtheftgta.com/';
+const launchLink = window.location.href; //current page url
 async function copyLink() {
   try {
     await navigator.clipboard.writeText(launchLink);

@@ -1,5 +1,7 @@
 'use strict';
 
+// todo: maybe add api later
+
 const visitCounter = (() => {
   const footer = document.getElementById('cinema-footer');
   const counter = document.getElementById('visitor-count');
