@@ -1,5 +1,5 @@
 'use strict';
-const GTGTA_MEDIA_CDN = {"origin": "https://media.grandtheftgta.com", "revision": "5a9f322f23f13cb5", "sources": {"downloading-2160.mp4": "/video/f7f1a6ee7067755f/downloading-2160.mp4", "downloading-720.mp4": "/video/a317a0825c534e78/downloading-720.mp4", "downloading-portrait-1280.mp4": "/video/76450b516bd25573/downloading-portrait-1280.mp4", "downloading-portrait-1920.mp4": "/video/361b39cb862f23d7/downloading-portrait-1920.mp4", "downloading.mp4": "/video/f3fc1c95fa3ee381/downloading.mp4", "opening-1440.mp4": "/video/11f96d401fa291d3/opening-1440.mp4", "opening-2160.mp4": "/video/2811a11ca0d758f3/opening-2160.mp4", "opening-720.mp4": "/video/d776c9efb94adcc6/opening-720.mp4", "opening.mp4": "/video/460f0469cc6221c3/opening.mp4", "studio-2160.mp4": "/video/0c7fa613c2f09ae9/studio-2160.mp4", "studio-720.mp4": "/video/e72d46765bb7b65c/studio-720.mp4", "studio.mp4": "/video/4966028110444ecd/studio.mp4", "title-2160.mp4": "/video/bc86cf668a79081a/title-2160.mp4", "title-720.mp4": "/video/13b2d4e3a8b8c00a/title-720.mp4", "title.mp4": "/video/d5d0fc2ec4a5fd7e/title.mp4", "wasted-720.mp4": "/video/ef6e9dc6366df723/wasted-720.mp4", "wasted.mp4": "/video/8ed2e60f163edbe8/wasted.mp4"}};
+const GTGTA_MEDIA_CDN = {"revision":"5e2228b88d71e143","sources":{"downloading.mp4":"media/downloading.mp4","downloading-portrait-1280.mp4":"media/downloading-portrait-1280.mp4","downloading-portrait-1920.mp4":"media/downloading-portrait-1920.mp4","opening.mp4":"media/opening.mp4","studio.mp4":"media/studio.mp4","title.mp4":"media/title.mp4","wasted.mp4":"media/wasted.mp4"}};
 
 const byId = id => document.getElementById(id);
 const frame = byId('frame');
@@ -71,33 +71,10 @@ const termsCopy = [
   '<p>Confirm your selections to begin.</p>'
 ];
 const scenes = { studio: 'studio', prologue: 'opening', presents: 'opening', end: 'wasted' };
-const standardWidths = [1280, 1920, 3840];
-const openingWidths = [1280, 1920, 2560, 3840];
-const widthSuffix = {1280:'-720', 1920:'', 2560:'-1440', 3840:'-2160'};
-const maxPlayableWidth = {studio:3840, title:3840, downloading:3840, opening:3840, wasted:1920};
-const clipVersions = {opening:'?cut=37-source', wasted:'?cut=hold-title'};
 const videoCdn = typeof GTGTA_MEDIA_CDN === 'object' ? GTGTA_MEDIA_CDN : null;
-function mediaPath(clip,width) {
-  const name = clip + widthSuffix[width] + '.mp4';
-  return videoCdn ? videoCdn.origin + videoCdn.sources[name] : 'assets/' + name + (clipVersions[clip] || '');
-}
-function rendition(clip) {
-  const isDownload = clip === 'downloading';
-  const box = (isDownload ? loadingScreen : frame).getBoundingClientRect();
-  const density = window.devicePixelRatio || 1;
-  const pixels = Math.round(Math.max(box.width, box.height * 16 / 9) * density);
-  const widths = clip === 'opening' ? openingWidths : standardWidths;
-  const ideal = widths.find(width => width >= pixels) || 3840;
-  const width = navigator.connection?.saveData ? 1280 : Math.min(ideal, maxPlayableWidth[clip]);
-  return mediaPath(clip,width);
-}
-function lowerRendition(video, clip) {
-  const widths = clip === 'opening' ? openingWidths : standardWidths;
-  const file = video.getAttribute('src');
-  const current = widths.findIndex(width => file === mediaPath(clip,width));
-  if (current < 1) return false;
-  maxPlayableWidth[clip] = widths[current - 1];
-  return true;
+// One rendition per clip ships in media/, served from this origin.
+function mediaPath(clip) {
+  return videoCdn ? videoCdn.sources[clip + '.mp4'] : 'media/' + clip + '.mp4';
 }
 // In each opening video the song starts at 0:37. The picture dissolves from 0:37.8 to 0:39.
 const revealTime = 37;
@@ -546,7 +523,7 @@ function playScene(name, startTime = 0) {
   const ticket = ++generation;
   film.pause();
   showScene(name, startTime);
-  const source = rendition(scenes[name]);
+  const source = mediaPath(scenes[name]);
   if (film.getAttribute('src') !== source) film.setAttribute('src', source);
   film.currentTime = startTime;
   film.muted = !sound;
@@ -572,7 +549,7 @@ function finishTitle(usePoster = false) {
 function runTitle() {
   if (scene !== 'cover' || titleSettled || portraitDevice.matches) return;
   if (reducedMotion.matches) { finishTitle(true); return; }
-  const source = rendition('title');
+  const source = mediaPath('title');
   if (titleMovie.getAttribute('src') !== source) titleMovie.src = source;
   titleMovie.hidden = false;
   titleMovie.play().catch(error => {
@@ -592,8 +569,7 @@ function startTitle() {
 titleMovie.addEventListener('ended', () => { if (titleMovie.ended) finishTitle(); });
 titleMovie.addEventListener('error', () => {
   if (scene !== 'cover' || titleSettled || !titleMovie.error) return;
-  if (lowerRendition(titleMovie, 'title')) runTitle();
-  else finishTitle(true);
+  finishTitle(true);
 });
 titleMovie.addEventListener('stalled', () => {
   if (titleMovie.readyState < 2) finishTitle(true);
@@ -652,8 +628,8 @@ function action(name) {
     return;
   }
   if (name !== 'sound' && !soundChosen && ['continue','increase','decrease'].includes(name)) chooseSound(true);
-  if (name === 'shareX' && !cinemaFooter.hidden) { byId('x-share-link').click(); return; }
-  if (name === 'followX' && !cinemaFooter.hidden) { byId('x-follow-link').click(); return; }
+  //if (name === 'shareX' && !cinemaFooter.hidden) { byId('x-share-link').click(); return; }
+  //if (name === 'followX' && !cinemaFooter.hidden) { byId('x-follow-link').click(); return; }
   if (name === 'share') { share(); return; }
   if (name === 'sound') { chooseSound(!sound); return; }
   if (name === 'retry' && interrupted && scenes[scene]) {
@@ -869,10 +845,6 @@ film.addEventListener('ended', () => {
 });
 film.addEventListener('error', () => {
   if (!scenes[scene] || !film.error) return;
-  if (lowerRendition(film, scenes[scene])) {
-    playScene(scene, film.currentTime);
-    return;
-  }
   interrupted = true;
   renderTransport();
 });
@@ -912,7 +884,7 @@ async function connectVideoWorker() {
 async function warmUpcomingVideos() {
   if (scene !== 'loading' || portraitDevice.matches) return;
   const clips = reducedMotion.matches ? ['studio','opening','wasted'] : ['title','studio','opening','downloading','wasted'];
-  const urls = clips.map(clip => new URL(rendition(clip),document.baseURI).href);
+  const urls = clips.map(clip => new URL(mediaPath(clip),document.baseURI).href);
   const plan = urls.join(' ');
   if (plan === warmPlan) return;
   warmPlan = plan;
@@ -947,7 +919,7 @@ function playDownloadArt() {
     downloadArt.pause();
     return;
   }
-  const source = rendition('downloading');
+  const source = mediaPath('downloading');
   if (downloadArt.getAttribute('src') !== source) downloadArt.src = source;
   else if (downloadArt.error) downloadArt.load();
   const ticket = generation;
@@ -973,8 +945,7 @@ downloadArt.addEventListener('playing', () => {
 });
 downloadArt.addEventListener('error', () => {
   if (scene !== 'loading' || !downloadArt.error) return;
-  if (lowerRendition(downloadArt, 'downloading')) playDownloadArt();
-  else downloadArt.hidden = true;
+  downloadArt.hidden = true;
 });
 reducedMotion.addEventListener('change', playDownloadArt);
 reducedMotion.addEventListener('change', warmUpcomingVideos);
@@ -1095,11 +1066,11 @@ new ResizeObserver(([entry]) => {
   const {width, height} = entry.contentRect;
   if (width && height) rotateScreen.style.setProperty('--rotate-scale', Math.max(width / 1920, height / 1080));
 }).observe(rotateScreen);
-byId('x-share-link').insertAdjacentHTML('beforebegin', prompt('share', 'Pass it on', 'Y'));
+//byId('x-share-link').insertAdjacentHTML('beforebegin', prompt('share', 'Pass it on', 'Y'));
 
 async function boot() {
   videoWorker = connectVideoWorker().catch(() => null);
-  if (location.protocol === 'file:') {
+  if (true) {
     for (const video of [downloadArt,titleMovie,film]) video.removeAttribute('crossorigin');
   }
   if (document.fonts) {
