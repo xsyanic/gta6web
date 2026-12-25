@@ -1,8 +1,8 @@
 'use strict';
 
-// todo: maybe add api later
-
 const visitCounter = (() => {
+  const viewsApi = 'https://views.igorkowalczyk.dev/api';
+  const viewsId = 'xsyanic_gta6web';
   const footer = document.getElementById('cinema-footer');
   const counter = document.getElementById('visitor-count');
   const number = document.getElementById('visitor-total');
@@ -19,7 +19,7 @@ const visitCounter = (() => {
   let feed, reconnectTimer, socketTimeout;
   let socketPresenceReady = false, socketViewer = null, heartbeatTimer;
   let httpViewing = false, httpShowing = false, httpSequence = 0, httpTimer;
-  let loadingTotal = false;
+  let openingRecorded = false;
   let total = null;
 
   function randomId() {
@@ -60,27 +60,25 @@ const visitCounter = (() => {
   }
 
   function updateSnapshot(snapshot) {
-    const count = snapshot?.count ?? snapshot;
-    if (!Number.isSafeInteger(count) || count < 0) return;
     clearTimeout(socketTimeout);
-    if (canShow()) {
-      const online = snapshot?.online;
-      presence.hidden = !Number.isSafeInteger(online) || online < 0;
-      if (!presence.hidden) onlineNumber.textContent = online.toLocaleString();
-    }
-    updateTotal(count);
+    if (!canShow()) return;
+    const online = snapshot?.online;
+    presence.hidden = !Number.isSafeInteger(online) || online < 0;
+    if (!presence.hidden) onlineNumber.textContent = online.toLocaleString();
   }
 
-  async function loadTotal() {
-    if (loadingTotal || total !== null) return;
-    loadingTotal = true;
+  async function recordOpeningView() {
+    if (openingRecorded) return;
+    openingRecorded = true;
     try {
-      const response = await fetch('/api/visitors/live', {signal:AbortSignal.timeout?.(5000)});
+      await fetch(`${viewsApi}/badge/${viewsId}`, {mode:'no-cors', cache:'no-store'});
+    } catch { /* The view count can still be read if the increment request fails. */ }
+    try {
+      const response = await fetch(`${viewsApi}/json/${viewsId}`, {cache:'no-store'});
       if (!response.ok) return;
-      const value = (await response.text()).match(/^data: (\d+)$/m)?.[1];
-      if (value !== undefined) updateTotal(Number(value));
-    } catch { /* The live connection can still provide the total. */ }
-    finally { loadingTotal = false; }
+      const result = await response.json();
+      updateTotal(result?.views);
+    } catch { /* Analytics are optional and should not interrupt the opening. */ }
   }
 
   function waitForSocket(socket) {
@@ -165,7 +163,6 @@ const visitCounter = (() => {
     if (visible) {
       footer.hidden = false;
       paint();
-      if (total === null && !httpViewing) loadTotal();
     } else presence.hidden = true;
     if (!registered || !pageActive || (!useSocket && (offersPresence || !visible))) {
       const previous = feed;
@@ -269,6 +266,7 @@ const visitCounter = (() => {
   function show() {
     if (watching) return;
     watching = true;
+    recordOpeningView();
     syncFeed();
   }
   document.addEventListener('visibilitychange', syncFeed);
